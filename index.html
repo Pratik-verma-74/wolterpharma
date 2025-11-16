@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOLTER PHARMACEUTICALS – MR App</title>
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Neo-glass premium theme */
+    :root{ --bg:#0b0f1a; --card:#0f1724aa; --glass:#162034; --accent:#6ad1ff; --muted:#9fb7d6; --glass-border: rgba(255,255,255,0.06); }
+    *{box-sizing:border-box}
+    body { margin:0; font-family: Inter, 'Poppins', system-ui, sans-serif; background: radial-gradient(1200px 400px at 10% 10%, rgba(20,35,70,0.35), transparent), var(--bg); color:var(--muted); -webkit-font-smoothing:antialiased; }
+    header{ text-align:center; padding:22px 14px; }
+    .brand{ font-weight:700; color:var(--accent); font-size:22px; letter-spacing:1px; }
+    .sub{ margin-top:6px; color:var(--muted); font-size:13px }
+    .container{ width:95%; max-width:1100px; margin:18px auto; display:grid; grid-template-columns: 1fr 420px; gap:18px; }
+    @media(max-width:980px){ .container{ grid-template-columns:1fr; } }
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:14px; border:1px solid var(--glass-border); box-shadow: 0 8px 30px rgba(3,12,30,0.6); }
+    h3{ margin:6px 0 10px 0; color:var(--accent); }
+    label{ display:block; font-size:13px; color:var(--muted); margin-top:8px }
+    input, select, textarea{ width:100%; padding:10px; margin-top:6px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); background:transparent; color: #eaf6ff; }
+    .small{ font-size:13px; color:var(--muted); }
+    .btn{ display:inline-block; background:linear-gradient(90deg,var(--accent),#4aa6ff); color:#052033; padding:10px 12px; border-radius:10px; border:none; cursor:pointer; font-weight:700; margin-top:10px }
+    table{ width:100%; border-collapse:collapse; margin-top:10px; color: #e4a60a; }
+    th, td{ padding:8px; border-bottom:1px dashed rgba(255,255,255,0.03); font-size:13px }
+    th{ color:var(--accent); text-align:left }
+    #preview-img{ width:100%; border-radius:10px; display:none; margin-top:8px; border:1px solid rgba(255,255,255,0.04) }
+    footer{ text-align:center; margin:18px 0; color:var(--muted); }
+    .muted{ color:var(--muted); font-size:12px }
+    .inline{ display:flex; gap:8px; align-items:center }
+    .pill{ background:rgba(255,255,255,0.02); padding:6px 10px; border-radius:999px; font-weight:600; color:var(--muted) }
+    .right{ text-align:right }
+    .photoWrap{ position:relative }
+    .stamp{ position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,0.45); padding:6px 8px; border-radius:6px; font-size:12px; color: #cdeefc }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">WOLTER PHARMACEUTICALS</div>
+    <div class="sub">Daily Call Planning & Feedback — MR Reporting</div>
+  </header>
+
+  <div class="container" id="appRoot">
+
+    <!-- LEFT: Form & Planning -->
+    <div class="card">
+      <h3>MR Details</h3>
+      <label>MR Name</label>
+      <input id="mrname" placeholder="Enter MR name — e.g. Raj Kumar" />
+
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <div style="flex:1">
+          <label>Place of Working</label>
+          <input id="place" placeholder="madhepura" />
+        </div>
+        <div style="width:160px">
+          <label>Date</label>
+          <input id="date" type="date" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:8px; align-items:center">
+        <div style="flex:1">
+          <label>Total KM (manual)</label>
+          <input id="kmManual" type="number" placeholder="e.g. 12" />
+        </div>
+        <div style="width:160px">
+          <label>GPS KM</label>
+          <div class="inline">
+            <button class="btn" id="startTrip">Start Trip</button>
+            <button class="btn" id="endTrip">End Trip</button>
+          </div>
+        </div>
+      </div>
+      <div class="muted" id="tripInfo">Trip: not started</div>
+
+      <div style="height:12px"></div>
+
+      <h3>Call Planning</h3>
+      <label>Choose Doctor (quick select)</label>
+      <input list="doctorList" id="doctorQuick" placeholder="Type or choose..." />
+      <datalist id="doctorList">
+        <option value="Dr. Deepak ku"></option>
+        <option value="Dr. P K Yadav"></option>
+        <option value="Dr. Dilip Kumar"></option>
+        <option value="Dr. Rakesh Roshan"></option>
+        <option value="Dr. Reshmi Bharti"></option>
+        <option value="Dr. Ganjesh Kr Gunjan"></option>
+        <option value="Dr. Jay Kumar"></option>
+        <option value="Dr. Abhinandan Kr"></option>
+        <option value="Dr. Nirav Nishant"></option>
+        <option value="Dr. Ajay Kr"></option>
+        <option value="Dr. Jitendra Kr"></option>
+        <option value="Dr. Santosh Kr"></option>
+      </datalist>
+
+      <table id="planTable">
+        <thead>
+          <tr><th>#</th><th>Doctor Name</th><th>Input Planned</th><th>Target Brand</th><th>Medicine Ordered</th><th>Qty</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="call-planning-table"></tbody>
+      </table>
+
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" onclick="addRowFromQuick()">Add from Quick</button>
+        <button class="btn" onclick="addRow()">Add Empty Row</button>
+        <button class="btn" onclick="saveLocal()">Save Locally</button>
+        <button class="btn" onclick="clearAll()">Clear</button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Photo + Summary -->
+    <div class="card">
+      <h3>Live Photo & Summary</h3>
+      <label>Capture Photo (camera)</label>
+      <div style="display:flex; gap:8px; margin-bottom:8px">
+        <button class="btn" onclick="startLivePhoto()">Live Photo</button>
+        <button class="btn" onclick="captureLivePhoto()">Capture</button>
+      </div>
+      <video id="liveVideo" autoplay playsinline style="width:100%;border-radius:10px;display:none;border:1px solid rgba(255,255,255,0.04)"></video>
+      <input type="file" accept="image/*" capture="environment" id="photoInput" onchange="loadImage(event)" />
+      <div class="photoWrap">
+        <img id="preview-img" />
+        <div class="stamp" id="photoStamp" style="display:none"></div>
+      </div>
+
+      <h3 style="margin-top:12px">Coverage Summary</h3>
+      <label>No. of Chemists Met</label>
+      <input id="chemists" type="number" placeholder="e.g. 2" />
+      <label style="margin-top:6px">No. of Stockists Met</label>
+      <input id="stockists" type="number" placeholder="e.g. 0" />
+
+      <h3 style="margin-top:12px">Export</h3>
+      <div class="muted">PDF will include: header, table of calls, medicines ordered, km, photo with timestamp, and footer.</div>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button class="btn" onclick="generatePDF(true)">Download PDF</button>
+        <button class="btn" onclick="previewPDF()">Preview (new tab)</button>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="muted small">Document footer: WOLTER PHARMACEUTICALS • Created by Pratik Verma</div>
+    </div>
+
+  </div>
+
+  <footer>© WOLTER PHARMACEUTICALS — Created by Pratik Verma</footer>
+
+  <script>
+    // Utilities
+    const $ = id => document.getElementById(id);
+
+    // Add row with inputs
+    function addRow(pref = {}){
+      const tbody = $('call-planning-table');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="idx"></td>
+        <td><input list="doctorList" class="doc" value="${pref.doctor||''}" placeholder="Doctor Name"></td>
+        <td><input class="inputPlanned" value="${pref.input||''}" placeholder="Samples / Visual"></td>
+        <td><input class="brand" value="${pref.brand||''}" placeholder="Target Brand"></td>
+        <td><input class="med" value="${pref.med||''}" placeholder="Medicine"></td>
+        <td><input type='number' class="qty" value="${pref.qty||''}" placeholder="Qty"></td>
+        <td><button class="btn" onclick="removeRow(this)">Remove</button></td>
+      `;
+      tbody.appendChild(tr); refreshIndexes();
+    }
+
+    function addRowFromQuick(){ const val = $('doctorQuick').value.trim(); if(!val) return alert('Choose a doctor from quick select or type name'); addRow({doctor: val}); $('doctorQuick').value=''; }
+    function removeRow(btn){ btn.closest('tr').remove(); refreshIndexes(); }
+    function refreshIndexes(){ document.querySelectorAll('#call-planning-table tr').forEach((r,i)=> r.querySelector('.idx').textContent = (i+1)); }
+
+    // Photo handling + watermark
+    let liveStream = null;
+
+    async function startLivePhoto(){
+      try{
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const video = $('liveVideo');
+        video.srcObject = liveStream;
+        video.style.display = 'block';
+      }catch(err){ alert('Camera access denied'); }
+    }
+
+    function captureLivePhoto(){
+      const video = $('liveVideo');
+      if(video.style.display === 'none') return alert('Start live camera first');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const img = $('preview-img');
+      img.src = canvas.toDataURL('image/png');
+      img.style.display = 'block';
+
+      const stamp = $('photoStamp');
+      const ts = new Date().toLocaleString();
+      stamp.textContent = ts + ' • ' + ($('place').value || '');
+      stamp.style.display = 'block';
+    }
+
+    // Photo file upload fallback
+    function loadImage(e){ const file = e.target.files && e.target.files[0]; if(!file) return; const img = $('preview-img'); img.src = URL.createObjectURL(file); img.onload = ()=>{ $('preview-img').style.display='block'; const stamp = $('photoStamp'); const ts = new Date().toLocaleString(); stamp.textContent = ts + ' • ' + ($('place').value || ''); stamp.style.display='block'; }; }
+
+    // Local save/load
+    function saveLocal(){ const data = collectData(); localStorage.setItem('wolter_mr_'+(data.date||new Date().toISOString().slice(0,10)), JSON.stringify(data)); alert('Saved locally'); }
+    function clearAll(){ if(!confirm('Clear all fields?')) return; document.querySelectorAll('#appRoot input').forEach(i=>{ if(i.type!=='file') i.value=''; }); document.querySelectorAll('#call-planning-table tr').forEach(r=>r.remove()); $('preview-img').style.display='none'; refreshIndexes(); }
+
+    function collectData(){ const rows = []; document.querySelectorAll('#call-planning-table tr').forEach(r=>{ rows.push({ doctor: r.querySelector('.doc').value||'', input: r.querySelector('.inputPlanned').value||'', brand: r.querySelector('.brand').value||'', med: r.querySelector('.med').value||'', qty: r.querySelector('.qty').value||'' }); });
+      return { mr: $('mrname').value, place: $('place').value, date: $('date').value || new Date().toISOString().slice(0,10), kmManual: $('kmManual').value, gpsKm: window._tripKm || 0, chemists: $('chemists').value, stockists: $('stockists').value, photo: $('preview-img').src || '', rows };
+    }
+
+    // PDF generation using html2canvas + jsPDF
+    async function generatePDF(download=true){
+      const el = document.createElement('div');
+      const data = collectData();
+      // Build printable layout
+      el.style.padding = '18px'; el.style.background='#fff'; el.style.color='#000'; el.style.width='800px';
+      el.innerHTML = `
+        <div style="text-align:center;margin-bottom:8px;"><h2 style="margin:0;color:#0b84ff">WOLTER PHARMACEUTICALS</h2><div style="font-size:12px;color:#333">Daily Call Planning & Feedback</div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:#222"><div><strong>MR:</strong> ${escapeHtml(data.mr)}<br><strong>Place:</strong> ${escapeHtml(data.place)}</div><div><strong>Date:</strong> ${escapeHtml(data.date)}<br><strong>KM:</strong> ${escapeHtml(data.kmManual||data.gpsKm||'0')}</div></div>
+        <hr style="border:none;border-top:1px solid #ddd;margin:12px 0">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #ddd">
+        <thead><tr style="background:#f6f6f6"><th style="padding:6px;border:1px solid #ddd">#</th><th style="padding:6px;border:1px solid #ddd">Doctor</th><th style="padding:6px;border:1px solid #ddd">Input</th><th style="padding:6px;border:1px solid #ddd">Brand</th><th style="padding:6px;border:1px solid #ddd">Medicine</th><th style="padding:6px;border:1px solid #ddd">Qty</th></tr></thead>
+        <tbody>
+        ${data.rows.map((r,i)=>`<tr><td style="padding:6px;border:1px solid #ddd">${i+1}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(r.doctor)}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(r.input)}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(r.brand)}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(r.med)}</td><td style="padding:6px;border:1px solid #ddd">${escapeHtml(r.qty)}</td></tr>`).join('')}
+        </tbody></table>
+        <div style="margin-top:12px;font-size:13px;color:#222"><strong>Coverage:</strong> Chemists ${escapeHtml(data.chemists||'0')} • Stockists ${escapeHtml(data.stockists||'0')}</div>
+        ${data.photo?`<div style="margin-top:10px;text-align:center"><img src="${data.photo}" style="max-width:100%;height:auto;border:1px solid #ddd" /><div style="font-size:11px;color:#555;margin-top:6px">Photo captured: ${new Date().toLocaleString()} • ${escapeHtml(data.place)}</div></div>`:''}
+        <div style="margin-top:18px;font-size:11px;color:#444">WOLTER PHARMACEUTICALS • Created by Pratik Verma</div>
+      `;
+
+      document.body.appendChild(el);
+      try{
+        const canvas = await html2canvas(el, {scale:2, useCORS:true, allowTaint:false, logging:false});
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p','mm','a4');
+        const pdfWidth = 210; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        if(pdfHeight <= 297){ pdf.addImage(imgData,'PNG',0,0,pdfWidth,pdfHeight); }
+        else{
+          let remaining = canvas.height; let position = 0; const pageH = Math.floor((canvas.width * 297)/pdfWidth);
+          while(remaining>0){
+            const pageCanvas = document.createElement('canvas'); pageCanvas.width = canvas.width; pageCanvas.height = Math.min(pageH, remaining);
+            const ctx = pageCanvas.getContext('2d'); ctx.drawImage(canvas, 0, position, canvas.width, pageCanvas.height, 0, 0, pageCanvas.width, pageCanvas.height);
+            const pageData = pageCanvas.toDataURL('image/png'); if(position==0) pdf.addImage(pageData,'PNG',0,0,pdfWidth,(pageCanvas.height*pdfWidth)/pageCanvas.width); else{ pdf.addPage(); pdf.addImage(pageData,'PNG',0,0,pdfWidth,(pageCanvas.height*pdfWidth)/pageCanvas.width); }
+            position += pageCanvas.height; remaining -= pageCanvas.height;
+          }
+        }
+        for(let i=1;i<=pdf.getNumberOfPages();i++){ pdf.setPage(i); pdf.setFontSize(9); pdf.text('WOLTER PHARMACEUTICALS • Created by Pratik Verma', 10, 287); }
+        if(download){ pdf.save(`WOLTER_MR_${(data.mr||'MR').replace(/\s+/g,'_')}_${data.date}.pdf`); }
+        else{ const blob = pdf.output('bloburl'); window.open(blob); }
+      }catch(err){ console.error('PDF error', err); alert('PDF generation failed — see console.'); }
+      document.body.removeChild(el);
+    }
+
+    function previewPDF(){ generatePDF(false); }
+
+    function escapeHtml(str){ if(!str) return ''; return String(str).replace(/[&<>\"]/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[s])); }
+
+    // GPS Trip simple: start -> end using Geolocation and compute haversine
+    let _tripStart = null; window._tripKm = 0;
+    function toRad(v){ return v*Math.PI/180; }
+    function haversine(a,b){ const R=6371; const dLat=toRad(b.lat-a.lat); const dLon=toRad(b.lon-a.lon); const lat1=toRad(a.lat); const lat2=toRad(b.lat); const sinDLat=Math.sin(dLat/2); const sinDLon=Math.sin(dLon/2); const c=2*Math.asin(Math.sqrt(sinDLat*sinDLat + Math.cos(lat1)*Math.cos(lat2)*sinDLon*sinDLon)); return R*c; }
+
+    $('startTrip').addEventListener('click', ()=>{
+      if(!navigator.geolocation) return alert('Geolocation not supported');
+      navigator.geolocation.getCurrentPosition(pos=>{ _tripStart = { lat: pos.coords.latitude, lon: pos.coords.longitude }; $('tripInfo').textContent = 'Trip started: ' + new Date().toLocaleTimeString(); }, err=>alert('Geolocation failed: '+err.message));
+    });
+    $('endTrip').addEventListener('click', ()=>{
+      if(!navigator.geolocation) return alert('Geolocation not supported');
+      if(!_tripStart) return alert('Start trip first');
+      navigator.geolocation.getCurrentPosition(pos=>{ const end = { lat: pos.coords.latitude, lon: pos.coords.longitude }; const d = haversine(_tripStart, end); window._tripKm = Math.round(d*100)/100; $('tripInfo').textContent = 'Trip ended — approx km: ' + window._tripKm; _tripStart = null; }, err=>alert('Geolocation failed: '+err.message));
+    });
+
+    // On load add 3 empty rows
+    for(let i=0;i<3;i++) addRow();
+
+    // Save on unload
+    window.addEventListener('beforeunload', ()=>{ try{ localStorage.setItem('wolter_mr_draft', JSON.stringify(collectData())); }catch(e){} });
+    // restore if any
+    (function restore(){ try{ const d = JSON.parse(localStorage.getItem('wolter_mr_draft')||'null'); if(d){ if(confirm('Restore previous draft?')){ $('mrname').value = d.mr||''; $('place').value=d.place||''; $('date').value=d.date||''; $('kmManual').value = d.kmManual||''; $('chemists').value=d.chemists||''; $('stockists').value=d.stockists||''; if(d.rows && d.rows.length){ document.querySelectorAll('#call-planning-table tr').forEach(r=>r.remove()); d.rows.forEach(r=>addRow(r)); } if(d.photo){ $('preview-img').src=d.photo; $('preview-img').style.display='block'; } } } }catch(e){ console.warn(e) } })();
+
+  </script>
+</body>
+</html>
